@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.1.1
+- Offline-Kit: Mac-Skripte suchen ein passendes Python (ab 3.10) und melden ein zu altes verständlich
+
 ## 1.1.0
 - Offline-Build-Kit für Windows-exe und Mac-App
 

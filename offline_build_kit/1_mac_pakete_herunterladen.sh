@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-#  Anwesenheit-MK1 Offline-Build-Kit v1.0.0
+#  Anwesenheit-MK1 Offline-Build-Kit v1.0.1
 #  Schritt 1 - auf dem Mac (mit Internet) ausfuehren.
 #
 #  Laedt alle Pakete als fertige Wheels:
@@ -18,17 +18,32 @@ echo
 echo "=== Anwesenheit-MK1: Schritt 1 - Pakete herunterladen ==="
 echo
 
+# bleak braucht Python 3.10 oder neuer; auf dem Mac ausserdem tkinter (fuer Schritt 4).
+geeignet() {
+    "$1" -c 'import sys;sys.exit(0 if sys.version_info>=(3,10) else 1)' >/dev/null 2>&1 &&
+    "$1" -m pip --version >/dev/null 2>&1 &&
+    { [ "$(uname)" != "Darwin" ] || "$1" -c 'import tkinter' >/dev/null 2>&1; }
+}
 PYTHON=""
-for c in python3 python; do
-    if command -v "$c" >/dev/null 2>&1 && "$c" -m pip --version >/dev/null 2>&1; then
+for c in python3 python python3.13 python3.12 python3.11 python3.10 \
+         /Library/Frameworks/Python.framework/Versions/3.1*/bin/python3 \
+         /opt/homebrew/bin/python3.1[0-9] /usr/local/bin/python3.1[0-9]; do
+    if command -v "$c" >/dev/null 2>&1 && geeignet "$c"; then
         PYTHON="$c"; break
     fi
 done
 if [ -z "$PYTHON" ]; then
-    echo "[FEHLER] Kein python3 mit pip gefunden (https://www.python.org)."
+    echo "[FEHLER] Kein Python 3.10 oder neuer (mit pip und tkinter) gefunden."
+    echo "         Gefunden wurde nur: $(python3 --version 2>&1 || echo nichts)"
+    echo
+    echo "  Mit Anaconda:"
+    echo "     conda create -n anwesenheit python=3.12 -y"
+    echo "     conda activate anwesenheit"
+    echo "     ./1_mac_pakete_herunterladen.sh"
+    echo "  Ohne Anaconda: Installer von https://www.python.org verwenden."
     exit 1
 fi
-echo "Benutze: $("$PYTHON" --version 2>&1)"
+echo "Benutze: $("$PYTHON" --version 2>&1) ($PYTHON)"
 
 pruefsummen() {
     ( cd "$1" && { shasum -a 256 *.whl > SHA256SUMS.txt 2>/dev/null || sha256sum *.whl > SHA256SUMS.txt; } )

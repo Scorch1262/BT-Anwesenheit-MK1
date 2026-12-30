@@ -1,4 +1,4 @@
-# Anwesenheit-MK1 (v1.1.0)
+# Anwesenheit-MK1 (v1.1.1)
 
 Erkennt anhand mitgeführter Bluetooth-Geräte, ob eingetragene Personen zu Hause sind, und meldet das per MQTT.
 Lokales Programm für Windows und macOS, keine Web-App, keine Kopplung.

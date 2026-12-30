@@ -1,10 +1,17 @@
 # Anwesenheit-MK1 – offline bauen
 
-**Offline-Build-Kit v1.0.0** (passend zu Anwesenheit-MK1 1.1.0)
+**Offline-Build-Kit v1.0.1** (passend zu Anwesenheit-MK1 1.1.1)
 
 Voraussetzungen: auf dem Win10-PC Python 3.11 (64-Bit, mit tcl/tk), auf dem Mac Python 3.10 oder neuer mit tkinter.
 
 ## 1. Mac, mit Internet
+Anaconda-`(base)` mit Python 3.9 oder älter reicht nicht. Dann vorher:
+```bash
+conda create -n anwesenheit python=3.12 -y
+conda activate anwesenheit
+```
+(Für Schritt 4 dieselbe Umgebung wieder aktivieren.)
+
 ```bash
 cd ~/Downloads/Anwesenheit-MK1/offline_build_kit
 chmod +x *.sh
