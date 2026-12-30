@@ -5,11 +5,12 @@ import json
 import os
 import re
 import secrets
+import shutil
 import sys
 import threading
 import uuid
 
-from . import APP_NAME
+from . import ALTER_NAME, APP_NAME
 
 ARTEN = {
     "klassisch": "Bluetooth-Adresse (iPhone, iPad, Watch, Android)",
@@ -28,14 +29,21 @@ STANDARD = {
 }
 
 
-def datenordner():
+def datenordner(name=APP_NAME):
     if sys.platform == "win32":
         basis = os.environ.get("APPDATA") or os.path.expanduser("~")
     elif sys.platform == "darwin":
         basis = os.path.expanduser("~/Library/Application Support")
     else:
         basis = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-    return os.path.join(basis, APP_NAME)
+    return os.path.join(basis, name)
+
+
+def uebernehmen(neu, alt):
+    """Kopiert die Daten aus der Zeit vor der Umbenennung (das Original bleibt liegen)."""
+    if not os.path.exists(neu) and os.path.isfile(alt):
+        os.makedirs(os.path.dirname(neu), exist_ok=True)
+        shutil.copyfile(alt, neu)
 
 
 def slug(name):
@@ -87,6 +95,11 @@ class Konfig:
         self.lock = threading.RLock()
         self.daten = copy.deepcopy(STANDARD)
         self.fehler = ""
+        if not pfad:
+            try:
+                uebernehmen(self.pfad, os.path.join(datenordner(ALTER_NAME), "config.json"))
+            except OSError as e:
+                self.fehler = f"Alte Daten nicht übernommen: {e}"
         try:
             with open(self.pfad, encoding="utf-8") as f:
                 geladen = json.load(f)

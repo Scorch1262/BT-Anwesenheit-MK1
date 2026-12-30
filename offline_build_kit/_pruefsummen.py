@@ -1,4 +1,4 @@
-# Anwesenheit-MK1 Offline-Build-Kit v2.0.0 - Hilfsskript fuer Schritt 2.
+# BT-Anwesenheit-MK1 Offline-Build-Kit v2.0.0 - Hilfsskript fuer Schritt 2.
 # Prueft die heruntergeladenen Wheels gegen offline_pakete/SHA256SUMS.txt.
 import hashlib
 import os

@@ -1,10 +1,10 @@
 @echo off
 REM ============================================================
-REM  Anwesenheit-MK1 Offline-Build-Kit v2.0.0
+REM  BT-Anwesenheit-MK1 Offline-Build-Kit v2.0.0
 REM  Schritt 3 von 3 - auf dem Windows-10-PC ausfuehren.
 REM
 REM  Baut aus dem Quellcode die exe - genauso wie der
-REM  GitHub-Actions-Workflow (Anwesenheit-MK1.spec, eine einzelne exe)
+REM  GitHub-Actions-Workflow (BT-Anwesenheit-MK1.spec, eine einzelne exe)
 REM  und stellt dasselbe Paket zusammen wie das GitHub-Release:
 REM    fertige_exe\Bosch-WP-Dashboard-MK1-v<Version>-windows\
 REM    fertige_exe\Bosch-WP-Dashboard-MK1-v<Version>-windows.zip
@@ -17,7 +17,7 @@ REM ============================================================
 setlocal EnableDelayedExpansion
 cd /d "%~dp0"
 set "KITDIR=%~dp0"
-set "APPNAME=Anwesenheit-MK1"
+set "APPNAME=BT-Anwesenheit-MK1"
 
 echo.
 echo === %APPNAME% Offline-Build-Kit v1.1.0 ===

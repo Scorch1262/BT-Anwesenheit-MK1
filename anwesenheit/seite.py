@@ -6,9 +6,9 @@ PAGE = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Anwesenheit">
+<meta name="apple-mobile-web-app-title" content="BT-Anwesenheit">
 <meta name="theme-color" content="#0b0e11">
-<title>Anwesenheit-MK1</title>
+<title>BT-Anwesenheit MK1</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <style>
@@ -179,7 +179,7 @@ pre{margin:0;font-family:var(--mono);font-size:12px;white-space:pre-wrap;color:v
 </head>
 <body>
 <div class="top">
-  <div class="brand"><div class="logo"><i></i></div><h1>Anwesenheit</h1><span class="ver" id="ver"></span></div>
+  <div class="brand"><div class="logo"><i></i></div><h1>BT-Anwesenheit</h1><span class="ver" id="ver"></span></div>
   <div class="tabs">
     <button class="tab on" data-v="uebersicht">Übersicht</button><button class="tab" data-v="personen">Personen</button>
     <button class="tab" data-v="einstellungen">Einstellungen</button><button class="tab" data-v="protokoll">Protokoll</button>

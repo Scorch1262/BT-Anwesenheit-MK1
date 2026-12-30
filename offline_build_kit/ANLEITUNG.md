@@ -1,6 +1,6 @@
-# Anwesenheit-MK1 – offline bauen
+# BT-Anwesenheit-MK1 – offline bauen
 
-**Offline-Build-Kit v2.0.0** (passend zu Anwesenheit-MK1 2.0.0)
+**Offline-Build-Kit v2.0.0** (passend zu BT-Anwesenheit-MK1 2.1.0)
 
 Voraussetzungen: auf dem Win10-PC Python 3.11 (64-Bit), auf dem Mac Python 3.10 oder neuer.
 
@@ -13,7 +13,7 @@ conda activate anwesenheit
 (Für Schritt 4 dieselbe Umgebung wieder aktivieren.)
 
 ```bash
-cd ~/Downloads/Anwesenheit-MK1/offline_build_kit
+cd ~/Downloads/BT-Anwesenheit-MK1/offline_build_kit
 chmod +x *.sh
 ./1_mac_pakete_herunterladen.sh
 ```

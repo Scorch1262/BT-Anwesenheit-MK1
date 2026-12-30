@@ -1,4 +1,4 @@
-"""Anwesenheit-MK1 – startet Erkennung, MQTT und die Webseite."""
+"""BT-Anwesenheit MK1 – startet Erkennung, MQTT und die Webseite."""
 
 import argparse
 import os
@@ -10,7 +10,7 @@ import threading
 import urllib.request
 import webbrowser
 
-from anwesenheit import APP_NAME, APP_VERSION
+from anwesenheit import APP_NAME, APP_VERSION, autostart
 from anwesenheit.engine import Engine
 from anwesenheit.konfig import Konfig
 from anwesenheit.mqtt import MqttPublisher
@@ -46,7 +46,7 @@ def laeuft_schon(port):
     try:
         with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(
                 f"http://127.0.0.1:{port}/api/status", timeout=3) as r:
-            return r.headers.get("Server", "").startswith("Anwesenheit")
+            return r.headers.get("Server", "").startswith("BT-Anwesenheit")
     except OSError:
         return False
 
@@ -97,6 +97,12 @@ def main():
         if sys.stdin and sys.stdin.isatty():
             input("Eingabetaste zum Schließen ...")
         return 1
+
+    if not args.demo:
+        try:
+            autostart.umbenennen()
+        except OSError as e:
+            engine.log(f"Autostart nicht übernommen: {e}")
 
     ende = threading.Event()
 

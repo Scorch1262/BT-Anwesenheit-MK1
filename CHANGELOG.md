@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.1.0
+- Neuer Name: BT-Anwesenheit MK1 (Daten und Autostart werden übernommen)
+- Behoben: Beim Autostart unter Windows öffnet sich kein Browserfenster mehr
+
 ## 2.0.0
 - Bedienung als Webseite im Netzwerk (Port 8120) statt Desktop-Fenster
 - Zugangs-Passwort für Zugriffe aus dem Netzwerk

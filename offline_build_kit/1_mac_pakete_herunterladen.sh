@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-#  Anwesenheit-MK1 Offline-Build-Kit v2.0.0
+#  BT-Anwesenheit-MK1 Offline-Build-Kit v2.0.0
 #  Schritt 1 - auf dem Mac (mit Internet) ausfuehren.
 #
 #  Laedt alle Pakete als fertige Wheels:
@@ -15,7 +15,7 @@ PY_VER="3.11"                 # Python-Version auf dem Windows-PC
 PY_TAG="${PY_VER/./}"
 
 echo
-echo "=== Anwesenheit-MK1: Schritt 1 - Pakete herunterladen ==="
+echo "=== BT-Anwesenheit-MK1: Schritt 1 - Pakete herunterladen ==="
 echo
 
 # bleak braucht Python 3.10 oder neuer; (Schritt 4 nutzt dasselbe).

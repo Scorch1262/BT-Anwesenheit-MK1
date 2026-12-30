@@ -154,7 +154,7 @@ class Dienst:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "Anwesenheit"
+    server_version = "BT-Anwesenheit"
     timeout = 20
 
     def log_message(self, *args):  # in der Mac-App gibt es keine Konsole
@@ -182,7 +182,7 @@ class Handler(BaseHTTPRequestHandler):
         if anmeldung:
             time.sleep(1)  # bremst das Durchprobieren
         self._antwort(401, {"fehler": "Anmeldung nötig"},
-                      kopf=[("WWW-Authenticate", 'Basic realm="Anwesenheit-MK1", charset="UTF-8"')])
+                      kopf=[("WWW-Authenticate", 'Basic realm="BT-Anwesenheit-MK1", charset="UTF-8"')])
         return False
 
     def do_GET(self):

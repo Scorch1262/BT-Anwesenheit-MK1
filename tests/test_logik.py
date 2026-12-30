@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from anwesenheit.engine import Engine
-from anwesenheit.konfig import Konfig, mac_normal, slug, wert_normal
+from anwesenheit.konfig import Konfig, mac_normal, slug, uebernehmen, wert_normal
 from anwesenheit.scanner import Abfrager, code_bewerten, ibeacon_uuid
 
 
@@ -78,6 +78,13 @@ class Anwesenheit(Basis):
 
 
 class Helfer(unittest.TestCase):
+    def test_uebernahme_alter_daten(self):
+        d = tempfile.mkdtemp()
+        alt, neu = os.path.join(d, "alt.json"), os.path.join(d, "neu", "config.json")
+        Konfig(alt).person_neu("A")
+        uebernehmen(neu, alt)
+        self.assertEqual(Konfig(neu).get()["personen"][0]["name"], "A")
+
     def test_formate(self):
         self.assertEqual(mac_normal("aabb.ccdd.eeff"), "AA:BB:CC:DD:EE:FF")
         self.assertIsNone(mac_normal("abc"))

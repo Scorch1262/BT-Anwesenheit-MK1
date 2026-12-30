@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ============================================================
-#  Anwesenheit-MK1 Offline-Build-Kit v2.0.0
+#  BT-Anwesenheit-MK1 Offline-Build-Kit v2.0.0
 #  Schritt 4 - Mac-App offline bauen (auf dem Mac aus Schritt 1
 #  oder einem gleichartigen Mac mit gleicher Python-Version).
 # ============================================================
 set -euo pipefail
 cd "$(dirname "$0")"
 KIT="$PWD"
-APP="Anwesenheit-MK1"
+APP="BT-Anwesenheit-MK1"
 
 if [ "$(uname)" != "Darwin" ]; then echo "[FEHLER] Dieses Skript laeuft nur unter macOS."; exit 1; fi
 if [ ! -f offline_pakete_mac/python_version.txt ]; then

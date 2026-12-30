@@ -30,23 +30,23 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: python -m unittest discover -s tests -v
       - name: Bauen
-        run: pyinstaller --noconfirm --clean Anwesenheit-MK1.spec
+        run: pyinstaller --noconfirm --clean BT-Anwesenheit-MK1.spec
       - name: Selbsttest und Paket (Windows)
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          ./dist/Anwesenheit-MK1.exe --selbsttest
-          mkdir paket && cp -r dist/Anwesenheit-MK1.exe README.md docs paket/
-          cd paket && 7z a ../Anwesenheit-MK1-windows.zip . > /dev/null
+          ./dist/BT-Anwesenheit-MK1.exe --selbsttest
+          mkdir paket && cp -r dist/BT-Anwesenheit-MK1.exe README.md docs paket/
+          cd paket && 7z a ../BT-Anwesenheit-MK1-windows.zip . > /dev/null
       - name: Selbsttest und Paket (macOS)
         if: runner.os == 'macOS'
         run: |
-          ./dist/Anwesenheit-MK1.app/Contents/MacOS/Anwesenheit-MK1 --selbsttest
-          ditto -c -k --keepParent dist/Anwesenheit-MK1.app Anwesenheit-MK1-macos-arm64.zip
+          ./dist/BT-Anwesenheit-MK1.app/Contents/MacOS/BT-Anwesenheit-MK1 --selbsttest
+          ditto -c -k --keepParent dist/BT-Anwesenheit-MK1.app BT-Anwesenheit-MK1-macos-arm64.zip
       - uses: actions/upload-artifact@v6
         with:
-          name: Anwesenheit-MK1-${{ matrix.paket }}
-          path: Anwesenheit-MK1-${{ matrix.paket }}.zip
+          name: BT-Anwesenheit-MK1-${{ matrix.paket }}
+          path: BT-Anwesenheit-MK1-${{ matrix.paket }}.zip
 
   release:
     needs: build
@@ -70,5 +70,5 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.ver.outputs.version }}
-          name: Anwesenheit-MK1 v${{ steps.ver.outputs.version }}
+          name: BT-Anwesenheit-MK1 v${{ steps.ver.outputs.version }}
           files: pakete/*.zip

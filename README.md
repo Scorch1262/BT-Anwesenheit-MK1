@@ -1,4 +1,4 @@
-# Anwesenheit-MK1 (v2.0.0)
+# BT-Anwesenheit MK1 (v2.1.0)
 
 Erkennt anhand mitgeführter Bluetooth-Geräte, ob eingetragene Personen zu Hause sind, und meldet das per MQTT.
 Ein Programm für Windows und macOS, das eine Webseite im Netzwerk bereitstellt. Keine Kopplung.
@@ -13,8 +13,12 @@ Ein Programm für Windows und macOS, das eine Webseite im Netzwerk bereitstellt.
 Ohne GitHub: Der Mac lädt die Pakete, ein Win10-PC baut die exe ohne Internet, und der Mac kann die App offline bauen.
 Anleitung: [offline_build_kit/ANLEITUNG.md](offline_build_kit/ANLEITUNG.md)
 
+## Umstieg von „Anwesenheit-MK1“
+Personen und Einstellungen werden beim ersten Start übernommen. Die MQTT-Topics bleiben gleich.
+Das alte Programm vorher beenden.
+
 ## Starten
-`Anwesenheit-MK1.exe` bzw. die Mac-App starten. Der Browser öffnet sich.
+`BT-Anwesenheit-MK1.exe` bzw. die Mac-App starten. Der Browser öffnet sich.
 
 | Von | Adresse | Anmeldung |
 |---|---|---|
