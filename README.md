@@ -1,4 +1,4 @@
-# Anwesenheit-MK1 (v1.0.0)
+# Anwesenheit-MK1 (v1.1.0)
 
 Erkennt anhand mitgeführter Bluetooth-Geräte, ob eingetragene Personen zu Hause sind, und meldet das per MQTT.
 Lokales Programm für Windows und macOS, keine Web-App, keine Kopplung.
@@ -8,6 +8,10 @@ Lokales Programm für Windows und macOS, keine Web-App, keine Kopplung.
 ## Bauen
 1. Inhalt des Ordners in ein GitHub-Repo hochladen (auch den versteckten Ordner `.github`).
 2. Unter **Actions** läuft „Build EXE und Mac-App“. Die Pakete liegen danach unter **Releases**.
+
+## Offline bauen
+Ohne GitHub: Der Mac lädt die Pakete, ein Win10-PC baut die exe ohne Internet, und der Mac kann die App offline bauen.
+Anleitung: [offline_build_kit/ANLEITUNG.md](offline_build_kit/ANLEITUNG.md)
 
 ## Einrichten
 1. **Personen:** Person anlegen, auswählen, „Gerät eintragen“.
