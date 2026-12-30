@@ -1,13 +1,14 @@
 """Webserver (nur Standardbibliothek).
 
-Zugriff: am Rechner selbst (http://localhost) ohne Passwort, aus dem Netzwerk
-mit dem Zugangs-Passwort (HTTP-Anmeldung, Benutzername beliebig).
+Zugriff: ohne Kennwort offen im Netzwerk. Ist eines vergeben, gilt es für alle
+außer dem Rechner selbst (HTTP-Anmeldung, Benutzername beliebig).
 """
 
 import base64
-import hmac
+import ipaddress
 import json
 import os
+import socket
 import sys
 import threading
 import time
@@ -15,7 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 from . import APP_VERSION, autostart, mqtt
-from .konfig import ARTEN, mac_normal
+from .konfig import ARTEN, kennwort_passt, mac_normal
 from .scanner import abfragen
 from .seite import PAGE
 
@@ -31,14 +32,32 @@ def ist_lokal(adresse, host_kopf):
     return adresse in ("127.0.0.1", "::1") and name in LOKALE_NAMEN
 
 
-def passwort_ok(kopf, passwort):
-    if not kopf or not kopf.startswith("Basic ") or not passwort:
+HEIMNETZ_ENDUNGEN = (".local", ".lan", ".home", ".fritz.box", ".home.arpa")
+
+
+def heimnetz_name(host_kopf):
+    """Ohne Kennwort nur IP-Adressen und Heimnetz-Namen annehmen (gegen DNS-Rebinding)."""
+    try:
+        name = (urlsplit("//" + (host_kopf or "")).hostname or "").rstrip(".")
+    except ValueError:
+        return False
+    if not name:
+        return False
+    try:
+        ipaddress.ip_address(name)
+        return True
+    except ValueError:
+        return "." not in name or name.endswith(HEIMNETZ_ENDUNGEN) or name == socket.getfqdn().lower()
+
+
+def anmeldung_ok(kopf, gespeichert):
+    if not kopf or not kopf.startswith("Basic "):
         return False
     try:
         _, _, gegeben = base64.b64decode(kopf[6:], validate=True).decode("utf-8").partition(":")
     except (ValueError, UnicodeDecodeError):
         return False
-    return hmac.compare_digest(gegeben.encode("utf-8"), passwort.encode("utf-8"))
+    return kennwort_passt(gegeben, gespeichert)
 
 
 class Dienst:
@@ -63,8 +82,10 @@ class Dienst:
                 geraete.append(dict(g, alter=int(jetzt - s[0]) if s else None, rssi=s[1] if s else None))
             personen.append({"id": p["id"], "name": p["name"], "z": zustand.get(p["id"]), "geraete": geraete})
         m = dict(cfg["mqtt"], passwort="")
-        web = dict(cfg["web"], passwort=cfg["web"]["passwort"] if lokal else "")
-        return {"version": APP_VERSION, "lokal": lokal, "personen": personen, "arten": ARTEN, "stoerung": stoerung,
+        web = {"port": cfg["web"]["port"]}
+        return {"version": APP_VERSION, "lokal": lokal, "dienst": bool(os.environ.get("BTA_DIENST")),
+                "kennwort_gesetzt": bool(cfg["web"]["kennwort_hash"]),
+                "kennwort_fragen": not cfg["web"]["kennwort_gefragt"], "personen": personen, "arten": ARTEN, "stoerung": stoerung,
                 "log": log[::-1], "pfad": self.konfig.pfad,
                 "mqtt": dict(self.publisher.state, aktiv=cfg["mqtt"]["aktiv"]),
                 "einstellungen": {"mqtt": m, "web": web, "abwesend_nach_s": cfg["abwesend_nach_s"],
@@ -79,6 +100,10 @@ class Dienst:
         neu = {k: str(m[k]).strip() for k in ("host", "benutzer", "basis_topic", "client_id")}
         neu.update(port=port, aktiv=bool(m["aktiv"]), retain=bool(m["retain"]))
         neu["passwort"] = "" if m.get("passwort_loeschen") else (str(m.get("passwort") or "") or alt["passwort"])
+        # Ohne Kennwort darf das gespeicherte MQTT-Passwort nicht an einen anderen Broker gehen.
+        if (not self.konfig.get()["web"]["kennwort_hash"] and not m.get("passwort")
+                and (neu["host"], neu["port"]) != (alt["host"], alt["port"])):
+            neu["passwort"] = ""
         return neu
 
     def einstellen(self, d):
@@ -88,17 +113,17 @@ class Dienst:
             raise ValueError("„Abwesend nach“ mindestens 30 s, „Abfrage alle“ mindestens 5 s und höchstens die Hälfte.")
         if not 1024 <= port < 65536:
             raise ValueError("Der Port der Webseite muss zwischen 1024 und 65535 liegen.")
-        pw = str(d["web"].get("passwort") or "")
+        pw = str(d["web"].get("kennwort") or "")
         if pw and len(pw) < 8:
-            raise ValueError("Das Zugangs-Passwort braucht mindestens 8 Zeichen.")
+            raise ValueError("Das Kennwort braucht mindestens 8 Zeichen.")
         with self.konfig.lock:
             k = self.konfig.daten
             k["mqtt"].update(neu)
             k["web"]["port"] = port
-            if pw:
-                k["web"]["passwort"] = pw
             k.update(abwesend_nach_s=weg, abfrage_alle_s=alle)
             self.konfig.speichern()
+        if pw or d["web"].get("kennwort_entfernen"):
+            self.konfig.kennwort_setzen("" if d["web"].get("kennwort_entfernen") else pw)
         autostart.setzen(bool(d.get("autostart")))
         self.publisher.reload()
         self.engine.log("Einstellungen gespeichert")
@@ -136,7 +161,14 @@ class Dienst:
                 self.ble.anlernen_bis, self.ble.nah = 0, {}
             else:
                 self.ble.anlernen(30)
+        elif name == "kennwort":
+            # erste Vergabe (oder "ohne Kennwort weiter"); später nur über die Einstellungen
+            if self.konfig.get()["web"]["kennwort_hash"]:
+                raise ValueError("Es ist schon ein Kennwort vergeben.")
+            self.konfig.kennwort_setzen(str(d.get("kennwort") or ""))
         elif name == "beenden":
+            if os.environ.get("BTA_DIENST"):
+                raise ValueError("Läuft als Dienst. Stoppen mit: sudo systemctl stop bt-anwesenheit")
             self.engine.log("Beenden über die Webseite")
             threading.Timer(0.5, self.beenden).start()
         else:
@@ -175,11 +207,23 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(daten)
 
     def _darf(self):
-        self.lokal = ist_lokal(self.client_address[0], self.headers.get("Host"))
-        anmeldung = self.headers.get("Authorization")
-        if self.lokal or passwort_ok(anmeldung, self.server.dienst.konfig.get()["web"]["passwort"]):
+        host = self.headers.get("Host")
+        self.lokal = ist_lokal(self.client_address[0], host)
+        gespeichert = self.server.dienst.konfig.get()["web"]["kennwort_hash"]
+        if self.lokal:
             return True
-        if anmeldung:
+        if not gespeichert:
+            if heimnetz_name(host):
+                return True
+            self._antwort(403, {"fehler": "Bitte über die IP-Adresse aufrufen."})
+            return False
+        kopf = self.headers.get("Authorization")
+        if kopf and (kopf, gespeichert) == self.server.angemeldet:
+            return True
+        if anmeldung_ok(kopf, gespeichert):
+            self.server.angemeldet = (kopf, gespeichert)  # spart das Rechnen bei jeder Abfrage
+            return True
+        if kopf:
             time.sleep(1)  # bremst das Durchprobieren
         self._antwort(401, {"fehler": "Anmeldung nötig"},
                       kopf=[("WWW-Authenticate", 'Basic realm="BT-Anwesenheit-MK1", charset="UTF-8"')])
@@ -232,4 +276,5 @@ class Server(ThreadingHTTPServer):
     def __init__(self, adresse, dienst):
         super().__init__(adresse, Handler)
         self.dienst = dienst
+        self.angemeldet = None
         dienst.beenden = self.shutdown

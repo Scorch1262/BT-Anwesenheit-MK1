@@ -66,7 +66,7 @@ class BleScanner(threading.Thread):
 
 
 # ---- Gezielte Abfrage (klassisches Bluetooth) ---------------------------
-# Windows: Verbindungsversuch auf einen unbenutzten RFCOMM-Kanal. Antwortet das
+# Windows und Linux: Verbindungsversuch auf einen unbenutzten RFCOMM-Kanal. Antwortet das
 # Gerät (auch mit Ablehnung), ist es in Reichweite.
 DA_CODES = {10061, 10013, errno.ECONNREFUSED, errno.EACCES}
 WEG_CODES = {10060, 10064, 10065, 10051, errno.ETIMEDOUT, errno.EHOSTDOWN, errno.EHOSTUNREACH}
@@ -106,6 +106,9 @@ def abfragen(mac):
         return False, "keine Antwort"
     except OSError as e:
         code = getattr(e, "winerror", None) or e.errno
+        # Linux meldet so einen fehlenden oder ausgeschalteten Adapter (kein "nicht da").
+        if sys.platform.startswith("linux") and code == errno.EHOSTUNREACH:
+            return None, "Bluetooth-Adapter fehlt oder ist aus"
         return code_bewerten(code), f"Fehlercode {code}"
     finally:
         s.close()

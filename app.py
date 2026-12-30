@@ -58,6 +58,7 @@ def main():
     ap.add_argument("--demo", action="store_true", help="Beispieldaten, ohne Bluetooth")
     ap.add_argument("--kein-browser", action="store_true")
     ap.add_argument("--port", type=int)
+    ap.add_argument("--kennwort-loeschen", action="store_true", help="Kennwort vergessen: entfernen und beenden")
     args, _ = ap.parse_known_args()
 
     if args.version:
@@ -73,6 +74,10 @@ def main():
         return 0
 
     konfig = Konfig(os.path.join(tempfile.mkdtemp(), "config.json") if args.demo else None)
+    if args.kennwort_loeschen:
+        konfig.kennwort_setzen("")
+        print("Kennwort entfernt.")
+        return 0
     port = args.port or konfig.get()["web"]["port"]
     engine = Engine(konfig)
     if konfig.fehler:
@@ -119,9 +124,9 @@ def main():
     print(f"{APP_NAME} v{APP_VERSION}\n"
           f"  An diesem Rechner:  {adresse}\n"
           f"  Im Netzwerk:        http://{netzwerk_ip()}:{port}/\n"
-          f"  Passwort (Netzwerk, Benutzername beliebig): {konfig.get()['web']['passwort']}\n"
+          f"  Kennwort: {'vergeben' if konfig.get()['web']['kennwort_hash'] else 'keines (Seite ist im Netzwerk offen)'}\n"
           f"Zum Beenden dieses Fenster schließen oder Strg+C.", flush=True)
-    if not args.kein_browser:
+    if not args.kein_browser and (sys.platform in ("win32", "darwin") or os.environ.get("DISPLAY")):
         webbrowser.open(adresse)
     signal.signal(signal.SIGTERM, lambda *a: threading.Thread(target=server.shutdown).start())
     try:

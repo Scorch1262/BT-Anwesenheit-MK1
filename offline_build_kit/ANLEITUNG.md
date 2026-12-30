@@ -1,6 +1,6 @@
 # BT-Anwesenheit-MK1 – offline bauen
 
-**Offline-Build-Kit v2.0.0** (passend zu BT-Anwesenheit-MK1 2.1.0)
+**Offline-Build-Kit v2.0.0** (passend zu BT-Anwesenheit-MK1 2.2.0)
 
 Voraussetzungen: auf dem Win10-PC Python 3.11 (64-Bit), auf dem Mac Python 3.10 oder neuer.
 

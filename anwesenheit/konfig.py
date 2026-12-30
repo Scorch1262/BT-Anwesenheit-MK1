@@ -1,6 +1,8 @@
 """Konfiguration (eine JSON-Datei im Benutzerordner)."""
 
 import copy
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -22,7 +24,7 @@ ARTEN = {
 STANDARD = {
     "mqtt": {"aktiv": False, "host": "", "port": 1883, "benutzer": "", "passwort": "",
              "basis_topic": "anwesenheit", "client_id": "anwesenheit-mk1", "retain": False},
-    "web": {"port": 8120, "passwort": ""},
+    "web": {"port": 8120, "kennwort_hash": "", "kennwort_gefragt": False},
     "abwesend_nach_s": 180,
     "abfrage_alle_s": 20,
     "personen": [],
@@ -89,6 +91,20 @@ def wert_normal(art, wert):
     raise ValueError("Unbekannte Geräteart.")
 
 
+def hashen(kennwort, salz=None):
+    salz = salz or secrets.token_bytes(16)
+    wert = hashlib.pbkdf2_hmac("sha256", kennwort.encode("utf-8"), salz, 200_000)
+    return f"{salz.hex()}${wert.hex()}"
+
+
+def kennwort_passt(kennwort, gespeichert):
+    try:
+        salz = bytes.fromhex(gespeichert.split("$")[0])
+    except ValueError:
+        return False
+    return hmac.compare_digest(hashen(kennwort, salz), gespeichert)
+
+
 class Konfig:
     def __init__(self, pfad=None):
         self.pfad = pfad or os.path.join(datenordner(), "config.json")
@@ -117,12 +133,17 @@ class Konfig:
             except OSError:
                 pass
 
-        if not self.daten["web"]["passwort"]:
-            self.daten["web"]["passwort"] = secrets.token_urlsafe(9)
-            try:
-                self.speichern()
-            except OSError as e:
-                self.fehler = f"Konfiguration nicht speicherbar: {e}"
+        # Bis 2.1.0 wurde ein Passwort automatisch erzeugt; es wird nicht übernommen.
+        self.daten["web"].pop("passwort", None)
+
+    def kennwort_setzen(self, kennwort):
+        """Leeres Kennwort = Zugriff aus dem Netzwerk ohne Anmeldung."""
+        if kennwort and len(kennwort) < 8:
+            raise ValueError("Das Kennwort braucht mindestens 8 Zeichen.")
+        with self.lock:
+            self.daten["web"]["kennwort_hash"] = hashen(kennwort) if kennwort else ""
+            self.daten["web"]["kennwort_gefragt"] = True
+            self.speichern()
 
     def get(self):
         with self.lock:

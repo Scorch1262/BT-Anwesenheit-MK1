@@ -173,6 +173,8 @@ canvas{display:block;width:100%;height:100%}
 .zeile{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--dim);padding:3px 0}
 .zeile span:last-child{font-family:var(--mono);color:var(--mute);text-align:right}
 .abstand{margin-top:14px}
+.abdeck{position:fixed;inset:0;z-index:50;background:rgba(11,14,17,.93);display:none;align-items:center;justify-content:center;padding:20px}
+.abdeck .panel{width:100%;max-width:420px}
 pre{margin:0;font-family:var(--mono);font-size:12px;white-space:pre-wrap;color:var(--dim)}
 .wrapx{overflow-x:auto}
 </style>
@@ -188,6 +190,12 @@ pre{margin:0;font-family:var(--mono);font-size:12px;white-space:pre-wrap;color:v
   <div class="chips"><div class="chip"><span class="dot" id="dBt"></span>Bluetooth</div>
     <div class="chip"><span class="dot" id="dMq"></span><span id="tMq">MQTT</span></div></div>
 </div>
+<div class="abdeck" id="erst"><div class="panel"><div class="ph"><b>Kennwort vergeben</b></div><div class="pb">
+  <div class="msg">Ohne Kennwort kann jeder im Netzwerk sehen, wer zu Hause ist, und alles ändern.</div>
+  <div class="form abstand"><div class="f"><label>Neues Kennwort (mind. 8 Zeichen)</label><input id="k1" type="password" autocomplete="new-password"></div>
+    <div class="f"><label>Wiederholen</label><input id="k2" type="password" autocomplete="new-password"></div></div>
+  <div class="acts"><button class="btn pri" id="kSetzen">Kennwort speichern</button><button class="btn" id="kOhne">Ohne Kennwort weiter</button></div>
+  <div class="msg abstand" id="kMsg"></div></div></div></div>
 <main>
 <section class="view on" id="v-uebersicht"><div class="grid pers" id="karten"></div></section>
 
@@ -231,8 +239,9 @@ pre{margin:0;font-family:var(--mono);font-size:12px;white-space:pre-wrap;color:v
   <div class="panel abstand"><div class="ph"><b>Webseite und Programm</b></div><div class="pb">
     <div class="form">
       <div class="f"><label>Port der Webseite</label><input id="web_port" type="number"><div class="h">gilt nach Neustart</div></div>
-      <div class="f"><label>Zugangs-Passwort fürs Netzwerk</label><input id="web_passwort" autocomplete="off">
+      <div class="f"><label>Neues Kennwort fürs Netzwerk</label><input id="web_kennwort" type="password" autocomplete="new-password">
         <div class="h" id="pwHinweis"></div></div>
+      <label class="chk"><input type="checkbox" id="web_ohne">Kennwort entfernen</label>
       <label class="chk"><input type="checkbox" id="autostart">Mit Windows starten</label>
     </div>
     <div class="acts"><button class="btn pri" id="eSpeichern">Speichern</button><button class="btn" id="eTest">Broker testen</button>
@@ -259,6 +268,9 @@ const punkt=(id,k)=>$(id).className="dot "+k;
 const alter=s=>s<120?"vor "+s+" s":"vor "+Math.floor(s/60)+" min";
 
 function zeichnen(){
+  $("eEnde").style.display=S.dienst?"none":"";
+  $("erst").style.display=S.kennwort_fragen?"flex":"none";
+  $("pwHinweis").textContent=S.kennwort_gesetzt?"Kennwort ist vergeben. Leer = unverändert.":"Zurzeit ohne Kennwort.";
   $("ver").textContent="MK1 v"+S.version;
   punkt("dBt",S.stoerung?"err":"ok");
   punkt("dMq",S.mqtt.verbunden?"ok":S.mqtt.aktiv?"err":"off");
@@ -287,8 +299,7 @@ function formular(){
   for(const k of ["host","port","benutzer","basis_topic","client_id"]) $("mqtt_"+k).value=e.mqtt[k];
   $("mqtt_aktiv").checked=e.mqtt.aktiv; $("mqtt_retain").checked=e.mqtt.retain;
   $("abwesend_nach_s").value=e.abwesend_nach_s; $("abfrage_alle_s").value=e.abfrage_alle_s;
-  $("web_port").value=e.web.port; $("web_passwort").value=e.web.passwort;
-  $("pwHinweis").textContent=S.lokal?"Anmeldung von anderen Geräten: beliebiger Name + dieses Passwort":"leer = unverändert";
+  $("web_port").value=e.web.port;
   $("autostart").checked=e.autostart; $("autostart").disabled=!e.autostart_moeglich;
   $("gArt").innerHTML=Object.entries(S.arten).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join("");
   $("pfad").textContent="Daten: "+S.pfad;
@@ -329,10 +340,19 @@ const mqttFelder=()=>({aktiv:$("mqtt_aktiv").checked,host:$("mqtt_host").value,p
   client_id:$("mqtt_client_id").value,retain:$("mqtt_retain").checked});
 $("eSpeichern").onclick=()=>tun("eMsg",async()=>{
   await api("api/einstellungen",{mqtt:mqttFelder(),abwesend_nach_s:$("abwesend_nach_s").value,abfrage_alle_s:$("abfrage_alle_s").value,
-    web:{port:$("web_port").value,passwort:$("web_passwort").value},autostart:$("autostart").checked});
-  $("mqtt_passwort").value="";$("pw_loeschen").checked=false;return "Gespeichert."});
+    web:{port:$("web_port").value,kennwort:$("web_kennwort").value,kennwort_entfernen:$("web_ohne").checked},autostart:$("autostart").checked});
+  const neuesKennwort=$("web_kennwort").value&&!$("web_ohne").checked;
+  $("mqtt_passwort").value="";$("pw_loeschen").checked=false;$("web_kennwort").value="";$("web_ohne").checked=false;
+  if(neuesKennwort&&!S.lokal) location.reload(); // Browser fragt die neue Anmeldung ab
+  return "Gespeichert."});
 $("eTest").onclick=()=>tun("eMsg",async()=>(await api("api/test_broker",{mqtt:mqttFelder()})).text);
 $("eEnde").onclick=()=>{ if(confirm("Programm wirklich beenden? Die Erkennung stoppt dann.")) tun("eMsg",async()=>{await api("api/beenden",{});return "Programm wird beendet."}) };
+async function kennwort(wert){
+  try{ await api("api/kennwort",{kennwort:wert}); if(wert&&!S.lokal){location.reload();return} $("k1").value=$("k2").value=""; await laden(); }
+  catch(e){ $("kMsg").textContent=e.message }
+}
+$("kSetzen").onclick=()=>{ if(!$("k1").value||$("k1").value!==$("k2").value){$("kMsg").textContent="Die Eingaben stimmen nicht überein.";return} kennwort($("k1").value) };
+$("kOhne").onclick=()=>kennwort("");
 laden(); setInterval(laden,2000);
 </script>
 </body>

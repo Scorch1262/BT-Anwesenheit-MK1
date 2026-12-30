@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2.2.0
+- Zugriff aus dem Netzwerk ohne Kennwort; beim ersten Aufruf kann eines vergeben werden
+- Das automatisch erzeugte Passwort aus 2.0.0/2.1.0 entfällt
+- Linux: `install.sh` richtet das Programm als Dienst ein
+
 ## 2.1.0
 - Neuer Name: BT-Anwesenheit MK1 (Daten und Autostart werden übernommen)
 - Behoben: Beim Autostart unter Windows öffnet sich kein Browserfenster mehr

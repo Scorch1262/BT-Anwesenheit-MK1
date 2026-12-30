@@ -1,7 +1,7 @@
-# BT-Anwesenheit MK1 (v2.1.0)
+# BT-Anwesenheit MK1 (v2.2.0)
 
 Erkennt anhand mitgeführter Bluetooth-Geräte, ob eingetragene Personen zu Hause sind, und meldet das per MQTT.
-Ein Programm für Windows und macOS, das eine Webseite im Netzwerk bereitstellt. Keine Kopplung.
+Ein Programm für Windows, macOS und Linux, das eine Webseite im Netzwerk bereitstellt. Keine Kopplung.
 
 ![Übersicht](docs/uebersicht.png)
 
@@ -23,11 +23,25 @@ Das alte Programm vorher beenden.
 | Von | Adresse | Anmeldung |
 |---|---|---|
 | demselben Rechner | `http://localhost:8120` | keine |
-| anderen Geräten im Netzwerk | `http://<IP-des-Rechners>:8120` | Benutzername beliebig, Zugangs-Passwort |
+| anderen Geräten im Netzwerk | `http://<IP-des-Rechners>:8120` | keine, solange kein Kennwort vergeben ist |
 
-Das Passwort wird beim ersten Start erzeugt. Es steht im Konsolenfenster (Windows) und am Rechner selbst
-unter **Einstellungen**. Windows fragt beim ersten Start nach der Firewall: „Private Netzwerke“ erlauben.
+Beim ersten Aufruf kann ein Kennwort vergeben werden (oder „Ohne Kennwort weiter“). Ändern oder entfernen:
+**Einstellungen**. Danach fragt der Browser nach Name und Kennwort, der Name ist beliebig.
+Ohne Kennwort kann jeder im Netzwerk sehen, wer zu Hause ist, und alles ändern.
+Vergessen: am Rechner selbst neu setzen, oder das Programm beenden und mit `--kennwort-loeschen` starten.
+
+Windows fragt beim ersten Start nach der Firewall: „Private Netzwerke“ erlauben.
 Die Seite läuft ohne Verschlüsselung (HTTP): nur im Heimnetz verwenden, keine Portweiterleitung ins Internet.
+
+## Linux
+Für Raspberry Pi OS (ab Bookworm), Debian und Ubuntu mit Bluetooth. Ordner auf den Rechner kopieren, dann:
+
+```bash
+sudo bash install.sh
+```
+
+Das Programm läuft als Dienst `bt-anwesenheit` und startet beim Booten mit (Internet für die Installation nötig).
+`sudo bash install.sh --kennwort-loeschen` entfernt ein vergessenes Kennwort, `--entfernen` deinstalliert.
 
 Beenden: Konsolenfenster schließen (Windows) oder **Einstellungen > Programm beenden**.
 
