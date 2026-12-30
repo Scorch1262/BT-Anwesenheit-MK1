@@ -1,0 +1,74 @@
+name: Build EXE und Mac-App
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            paket: windows
+          - os: macos-latest
+            paket: macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Abhängigkeiten
+        run: python -m pip install -r requirements.txt
+      - name: Tests
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python -m unittest discover -s tests -v
+      - name: Bauen
+        run: pyinstaller --noconfirm --clean Anwesenheit-MK1.spec
+      - name: Selbsttest und Paket (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          ./dist/Anwesenheit-MK1.exe --selbsttest
+          mkdir paket && cp -r dist/Anwesenheit-MK1.exe README.md docs paket/
+          cd paket && 7z a ../Anwesenheit-MK1-windows.zip . > /dev/null
+      - name: Selbsttest und Paket (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          ./dist/Anwesenheit-MK1.app/Contents/MacOS/Anwesenheit-MK1 --selbsttest
+          ditto -c -k --keepParent dist/Anwesenheit-MK1.app Anwesenheit-MK1-macos-arm64.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Anwesenheit-MK1-${{ matrix.paket }}
+          path: Anwesenheit-MK1-${{ matrix.paket }}.zip
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v6
+        with:
+          path: pakete
+          merge-multiple: true
+      - name: Version auslesen
+        id: ver
+        run: |
+          VER=$(sed -nE 's/^APP_VERSION = "(.*)"/\1/p' anwesenheit/__init__.py)
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          if git rev-parse "v$VER" >/dev/null 2>&1; then echo "neu=false" >> "$GITHUB_OUTPUT"; else echo "neu=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Release anlegen
+        if: steps.ver.outputs.neu == 'true'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: Anwesenheit-MK1 v${{ steps.ver.outputs.version }}
+          files: pakete/*.zip
