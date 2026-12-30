@@ -1,7 +1,7 @@
-# Anwesenheit-MK1 (v1.1.1)
+# Anwesenheit-MK1 (v2.0.0)
 
 Erkennt anhand mitgeführter Bluetooth-Geräte, ob eingetragene Personen zu Hause sind, und meldet das per MQTT.
-Lokales Programm für Windows und macOS, keine Web-App, keine Kopplung.
+Ein Programm für Windows und macOS, das eine Webseite im Netzwerk bereitstellt. Keine Kopplung.
 
 ![Übersicht](docs/uebersicht.png)
 
@@ -13,8 +13,22 @@ Lokales Programm für Windows und macOS, keine Web-App, keine Kopplung.
 Ohne GitHub: Der Mac lädt die Pakete, ein Win10-PC baut die exe ohne Internet, und der Mac kann die App offline bauen.
 Anleitung: [offline_build_kit/ANLEITUNG.md](offline_build_kit/ANLEITUNG.md)
 
+## Starten
+`Anwesenheit-MK1.exe` bzw. die Mac-App starten. Der Browser öffnet sich.
+
+| Von | Adresse | Anmeldung |
+|---|---|---|
+| demselben Rechner | `http://localhost:8120` | keine |
+| anderen Geräten im Netzwerk | `http://<IP-des-Rechners>:8120` | Benutzername beliebig, Zugangs-Passwort |
+
+Das Passwort wird beim ersten Start erzeugt. Es steht im Konsolenfenster (Windows) und am Rechner selbst
+unter **Einstellungen**. Windows fragt beim ersten Start nach der Firewall: „Private Netzwerke“ erlauben.
+Die Seite läuft ohne Verschlüsselung (HTTP): nur im Heimnetz verwenden, keine Portweiterleitung ins Internet.
+
+Beenden: Konsolenfenster schließen (Windows) oder **Einstellungen > Programm beenden**.
+
 ## Einrichten
-1. **Personen:** Person anlegen, auswählen, „Gerät eintragen“.
+1. **Personen:** Person anlegen, dann unter „Gerät eintragen“ ihre Geräte.
 2. **Einstellungen:** Broker eintragen, „MQTT senden“ anhaken, speichern.
 
 | Gerät | Art | Hinweis |
@@ -46,11 +60,12 @@ Der Rechner muss dauerhaft laufen und darf nicht in den Ruhezustand gehen.
 
 ## Datenschutz
 - Gemerkt werden nur eingetragene Geräte. Andere Signale werden sofort verworfen.
-- „Anlernen“ zeigt nur sehr starke Signale und speichert davon nichts außer deiner Auswahl.
+- „Anlernen“ (am Rechner mit dem Programm) zeigt nur sehr starke Signale und speichert davon nichts außer deiner Auswahl.
 - Es gibt keine Bewegungsprofile; das Protokoll enthält nur an/ab der eingetragenen Personen und wird nicht gespeichert.
 - Trage nur Personen ein, die davon wissen und einverstanden sind.
 
 ## macOS
 Die App ist nicht notariell beglaubigt: beim ersten Start Rechtsklick > Öffnen (ggf. unter
-Datenschutz & Sicherheit „Dennoch öffnen“) und den Bluetooth-Zugriff erlauben.
+Datenschutz & Sicherheit „Dennoch öffnen“) und den Bluetooth-Zugriff erlauben. Die App hat kein Dock-Symbol;
+läuft sie schon, erreichst du sie im Browser unter `http://localhost:8120`.
 BLE-Geräte zeigt macOS als UUID statt als Adresse; diese gilt nur auf diesem Mac.

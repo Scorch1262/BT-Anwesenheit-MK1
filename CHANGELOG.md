@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.0.0
+- Bedienung als Webseite im Netzwerk (Port 8120) statt Desktop-Fenster
+- Zugangs-Passwort für Zugriffe aus dem Netzwerk
+
 ## 1.1.1
 - Offline-Kit: Mac-Skripte suchen ein passendes Python (ab 3.10) und melden ein zu altes verständlich
 

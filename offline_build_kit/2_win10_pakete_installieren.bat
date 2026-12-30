@@ -1,6 +1,6 @@
 @echo off
 REM ============================================================
-REM  Anwesenheit-MK1 Offline-Build-Kit v1.0.0
+REM  Anwesenheit-MK1 Offline-Build-Kit v2.0.0
 REM  Schritt 2 von 3 - auf dem Windows-10-PC ausfuehren.
 REM  Python 3.11 (64-Bit) muss auf diesem PC bereits installiert sein.
 REM
@@ -13,7 +13,7 @@ setlocal
 cd /d "%~dp0"
 
 echo.
-echo === Anwesenheit-MK1 Offline-Build-Kit v1.0.0 ===
+echo === Anwesenheit-MK1 Offline-Build-Kit v2.0.0 ===
 echo === Schritt 2: Pakete offline installieren ===
 echo.
 
@@ -72,12 +72,6 @@ if exist "venv" (
     rmdir /s /q "venv"
 )
 echo Lege virtuelle Umgebung "venv" an ...
-%PYCMD% -c "import tkinter" >nul 2>nul
-if errorlevel 1 (
-    echo [FEHLER] Diesem Python fehlt tkinter - bei der Installation "tcl/tk" mit auswaehlen.
-    pause
-    exit /b 1
-)
 %PYCMD% -m venv venv
 if errorlevel 1 (
     echo [FEHLER] venv konnte nicht angelegt werden.

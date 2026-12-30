@@ -1,8 +1,8 @@
 # Anwesenheit-MK1 – offline bauen
 
-**Offline-Build-Kit v1.0.1** (passend zu Anwesenheit-MK1 1.1.1)
+**Offline-Build-Kit v2.0.0** (passend zu Anwesenheit-MK1 2.0.0)
 
-Voraussetzungen: auf dem Win10-PC Python 3.11 (64-Bit, mit tcl/tk), auf dem Mac Python 3.10 oder neuer mit tkinter.
+Voraussetzungen: auf dem Win10-PC Python 3.11 (64-Bit), auf dem Mac Python 3.10 oder neuer.
 
 ## 1. Mac, mit Internet
 Anaconda-`(base)` mit Python 3.9 oder älter reicht nicht. Dann vorher:
@@ -37,3 +37,5 @@ Ergebnis in `fertige_app`, für die Prozessorart dieses Macs (Apple Silicon oder
 - **Kein passendes Python 3.11:** Bei anderem Python `PY_VER` in Schritt 1 anpassen und neu laden.
 - **DEFEKT / FEHLT:** `offline_pakete` erneut kopieren.
 - **Defender meldet die exe:** bei unsignierten PyInstaller-Dateien üblich; Ausnahme eintragen.
+
+Nach einem Versionswechsel von 1.x: Schritt 1 und 2 müssen nicht wiederholt werden, die Pakete sind gleich.

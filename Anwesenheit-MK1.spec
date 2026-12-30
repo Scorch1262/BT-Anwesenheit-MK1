@@ -13,7 +13,7 @@ if sys.platform == "win32":
 elif sys.platform == "darwin":
     versteckt += ["IOBluetooth"]
 
-a = Analysis(["app.py"], hiddenimports=versteckt)
+a = Analysis(["app.py"], hiddenimports=versteckt, datas=[("icon.png", ".")], excludes=["tkinter"])
 pyz = PYZ(a.pure)
 
 if sys.platform == "darwin":
@@ -23,8 +23,8 @@ if sys.platform == "darwin":
                  version=APP_VERSION, info_plist={
                      "NSBluetoothAlwaysUsageDescription":
                          "Erkennt die eingetragenen Geräte für die Anwesenheit im Smarthome.",
-                     "NSHighResolutionCapable": True,
+                     "LSUIElement": True,  # läuft ohne Dock-Symbol, Bedienung im Browser
                      "LSAppNapIsDisabled": True,
                  })
 else:
-    exe = EXE(pyz, a.scripts, a.binaries, a.datas, [], name=APP_NAME, console=False, icon="icon.ico", upx=False)
+    exe = EXE(pyz, a.scripts, a.binaries, a.datas, [], name=APP_NAME, console=True, icon="icon.ico", upx=False)

@@ -1,6 +1,6 @@
 @echo off
 REM ============================================================
-REM  Anwesenheit-MK1 Offline-Build-Kit v1.0.0
+REM  Anwesenheit-MK1 Offline-Build-Kit v2.0.0
 REM  Schritt 3 von 3 - auf dem Windows-10-PC ausfuehren.
 REM
 REM  Baut aus dem Quellcode die exe - genauso wie der
@@ -74,7 +74,7 @@ if not defined APPDIR (
     exit /b 1
 )
 for %%I in ("!APPDIR!.") do set "APPDIR=%%~fI\"
-for %%N in (app.py anwesenheit\__init__.py anwesenheit\ui.py %APPNAME%.spec icon.ico) do (
+for %%N in (app.py anwesenheit\__init__.py anwesenheit\web.py %APPNAME%.spec icon.ico) do (
     if not exist "!APPDIR!%%N" (
         echo [FEHLER] Datei fehlt: !APPDIR!%%N
         pause

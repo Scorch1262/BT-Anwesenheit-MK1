@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-#  Anwesenheit-MK1 Offline-Build-Kit v1.0.1
+#  Anwesenheit-MK1 Offline-Build-Kit v2.0.0
 #  Schritt 4 - Mac-App offline bauen (auf dem Mac aus Schritt 1
 #  oder einem gleichartigen Mac mit gleicher Python-Version).
 # ============================================================
@@ -29,10 +29,6 @@ for c in "python$PYVER" python3 python \
     fi
 done
 if [ -z "$PYTHON" ]; then echo "[FEHLER] Python $PYVER nicht gefunden (bei Anaconda zuerst: conda activate anwesenheit)."; exit 1; fi
-if ! "$PYTHON" -c "import tkinter" 2>/dev/null; then
-    echo "[FEHLER] Diesem Python fehlt tkinter (python.org-Installer nehmen oder 'brew install python-tk')."
-    exit 1
-fi
 
 ( cd offline_pakete_mac && shasum -a 256 -c SHA256SUMS.txt )
 rm -rf venv_mac build_tmp

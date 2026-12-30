@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-#  Anwesenheit-MK1 Offline-Build-Kit v1.0.1
+#  Anwesenheit-MK1 Offline-Build-Kit v2.0.0
 #  Schritt 1 - auf dem Mac (mit Internet) ausfuehren.
 #
 #  Laedt alle Pakete als fertige Wheels:
@@ -18,11 +18,10 @@ echo
 echo "=== Anwesenheit-MK1: Schritt 1 - Pakete herunterladen ==="
 echo
 
-# bleak braucht Python 3.10 oder neuer; auf dem Mac ausserdem tkinter (fuer Schritt 4).
+# bleak braucht Python 3.10 oder neuer; (Schritt 4 nutzt dasselbe).
 geeignet() {
     "$1" -c 'import sys;sys.exit(0 if sys.version_info>=(3,10) else 1)' >/dev/null 2>&1 &&
-    "$1" -m pip --version >/dev/null 2>&1 &&
-    { [ "$(uname)" != "Darwin" ] || "$1" -c 'import tkinter' >/dev/null 2>&1; }
+    "$1" -m pip --version >/dev/null 2>&1
 }
 PYTHON=""
 for c in python3 python python3.13 python3.12 python3.11 python3.10 \
@@ -33,7 +32,7 @@ for c in python3 python python3.13 python3.12 python3.11 python3.10 \
     fi
 done
 if [ -z "$PYTHON" ]; then
-    echo "[FEHLER] Kein Python 3.10 oder neuer (mit pip und tkinter) gefunden."
+    echo "[FEHLER] Kein Python 3.10 oder neuer (mit pip) gefunden."
     echo "         Gefunden wurde nur: $(python3 --version 2>&1 || echo nichts)"
     echo
     echo "  Mit Anaconda:"

@@ -4,6 +4,7 @@ import copy
 import json
 import os
 import re
+import secrets
 import sys
 import threading
 import uuid
@@ -20,6 +21,7 @@ ARTEN = {
 STANDARD = {
     "mqtt": {"aktiv": False, "host": "", "port": 1883, "benutzer": "", "passwort": "",
              "basis_topic": "anwesenheit", "client_id": "anwesenheit-mk1", "retain": False},
+    "web": {"port": 8120, "passwort": ""},
     "abwesend_nach_s": 180,
     "abfrage_alle_s": 20,
     "personen": [],
@@ -89,8 +91,8 @@ class Konfig:
             with open(self.pfad, encoding="utf-8") as f:
                 geladen = json.load(f)
             for k, v in geladen.items():
-                if k == "mqtt":
-                    self.daten["mqtt"].update(v)
+                if k in ("mqtt", "web"):
+                    self.daten[k].update(v)
                 elif k in self.daten:
                     self.daten[k] = v
         except FileNotFoundError:
@@ -101,6 +103,13 @@ class Konfig:
                 os.replace(self.pfad, self.pfad + ".defekt")
             except OSError:
                 pass
+
+        if not self.daten["web"]["passwort"]:
+            self.daten["web"]["passwort"] = secrets.token_urlsafe(9)
+            try:
+                self.speichern()
+            except OSError as e:
+                self.fehler = f"Konfiguration nicht speicherbar: {e}"
 
     def get(self):
         with self.lock:
